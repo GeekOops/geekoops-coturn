@@ -1,0 +1,85 @@
+---
+# Get distribution specific vars:
+- name: include distribution specific vars
+  include_vars: "{{ansible_distribution}}_{{ansible_distribution_version}}.yml"
+
+- name: Ensure coturn is installed
+  ansible.builtin.package:
+    name: "{{ coturn_package }}"
+    state: present
+
+- name: Ensure coturn-utils is installed.
+  ansible.builtin.package:
+    name: "coturn-utils"
+    state: present
+
+- name: Enable additional config in coturn
+  ansible.builtin.lineinfile:
+    path: "{{ coturn_config }}"
+    regexp: '^#fingerprint'
+    line: 'fingerprint'
+
+- name: Enable additional config in coturn
+  ansible.builtin.lineinfile:
+    path: "{{ coturn_config }}"
+    regexp: '^#realm'
+    line: 'realm={{ coturn_realm  }}'
+
+- name: Define the port to use
+  ansible.builtin.lineinfile:
+    path: "{{ coturn_config }}"
+    regexp: '^#listening-port'
+    line: 'listening-port={{ coturn_port  }}'
+
+- name: Enable additional config in coturn
+  ansible.builtin.lineinfile:
+    path: "{{ coturn_config }}"
+    regexp: '^#use-auth-secret'
+    line: 'use-auth-secret'
+
+- name: set static auth secret
+  ansible.builtin.lineinfile:
+    path: "{{ coturn_config }}"
+    regexp: '^#static-auth-secret'
+    line: 'static-auth-secret={{ coturn_auth_secret }}'
+
+- name: Enable additional config in coturn
+  ansible.builtin.lineinfile:
+    path: "{{ coturn_config }}"
+    regexp: '^#stale-nonce'
+    line: 'stale-nonce=0'
+
+- name: Enable additional config in coturn
+  ansible.builtin.lineinfile:
+    path: "{{ coturn_config }}"
+    regexp: '^#no-multicast-peers'
+    line: 'no-multicast-peers'
+
+- name: set up coturn listening IP
+  ansible.builtin.blockinfile:
+    path: "{{ coturn_config }}"
+    block: |
+      listening-ip={{ coturn_listening_ip }}
+      relay-ip={{ coturn_listening_ip }}
+      denied-peer-ip=0.0.0.0-0.255.255.255
+      denied-peer-ip=10.0.0.0-10.255.255.255
+      denied-peer-ip=100.64.0.0-100.127.255.255
+      denied-peer-ip=127.0.0.0-127.255.255.255
+      denied-peer-ip=169.254.0.0-169.254.255.255
+      denied-peer-ip=172.16.0.0-172.31.255.255
+      denied-peer-ip=192.0.0.0-192.0.0.255
+      denied-peer-ip=192.0.2.0-192.0.2.255
+      denied-peer-ip=192.88.99.0-192.88.99.255
+      denied-peer-ip=192.168.0.0-192.168.255.255
+      denied-peer-ip=198.18.0.0-198.19.255.255
+      denied-peer-ip=198.51.100.0-198.51.100.255
+      denied-peer-ip=203.0.113.0-203.0.113.255
+      denied-peer-ip=240.0.0.0-255.255.255.255
+    insertafter: EOF
+
+- include_tasks: firewall.yml
+  when: coturn_config_firewall == true
+
+
+- name: Ensure coturn is running and enabled on boot.
+  service: "name={{ coturn_daemon }} state=started enabled=yes"

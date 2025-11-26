@@ -1,0 +1,20 @@
+---
+# Configure firewall
+
+- name: Open TCP port such that the STUN Server is reachable from outside
+  ansible.posix.firewalld:
+    zone: "public"
+    port: "{{ coturn_port }}/tcp"
+    permanent: true
+    state: enabled
+  notify: reload firewalld
+  tags: ['firewall']
+
+- name: Open UDP port such that the STUN Server is reachable from outside
+  ansible.posix.firewalld:
+    zone: "public"
+    port: "{{ coturn_port }}/udp"
+    permanent: true
+    state: enabled
+  notify: reload firewalld
+  tags: ['firewall']

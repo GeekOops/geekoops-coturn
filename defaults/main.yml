@@ -1,0 +1,7 @@
+---
+coturn_auth_secret: "north12TZöäü"
+coturn_realm: ""
+coturn_listening_ip: ""
+coturn_config_firewall: true
+coturn_port: 3478
+

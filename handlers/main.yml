@@ -1,0 +1,9 @@
+---
+- name: restart coturn
+  service: "name={{ coturn_daemon }} state=restarted"
+
+- name: reload systemctl
+  command: systemctl daemon-reload
+
+- name: reload firewalld
+  shell: firewall-cmd --reload
